@@ -1,0 +1,64 @@
+
+import random
+
+# Fitness function
+def fitness(ch):
+    return -((ch[0]-60)**2 +
+             (ch[1]-30)**2 +
+             (ch[2]-20)**2)
+
+# Parameters
+POP_SIZE = 10
+GENERATIONS = 50
+MUTATION_RATE = 0.1
+
+# Initialize population
+population = [
+    [random.randint(10, 90),
+     random.randint(10, 90),
+     random.randint(10, 90)]
+    for _ in range(POP_SIZE)
+]
+
+# Gene expression
+def expression(ch):
+    return [max(10, min(90, int(x))) for x in ch]
+
+# Main algorithm
+for gen in range(GENERATIONS):
+
+    # Selection
+    population.sort(key=fitness, reverse=True)
+
+    parent1 = population[0]
+    parent2 = population[1]
+
+    new_population = [parent1, parent2]
+
+    while len(new_population) < POP_SIZE:
+
+        # Crossover
+        point = random.randint(1, 2)
+        child = parent1[:point] + parent2[point:]
+
+        # Mutation
+        for i in range(3):
+            if random.random() < MUTATION_RATE:
+                child[i] = random.randint(10, 90)
+
+        # Gene expression
+        child = expression(child)
+
+        new_population.append(child)
+
+    population = new_population
+
+# Best solution
+best = max(population, key=fitness)
+
+print("Optimal Traffic Signal Timings")
+print("Road 1:", best[0], "seconds")
+print("Road 2:", best[1], "seconds")
+print("Road 3:", best[2], "seconds")
+print("Total Cycle Time:", sum(best), "seconds")
+print("Fitness Value:", fitness(best))
